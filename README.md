@@ -11,7 +11,7 @@ Tout se passe dans le navigateur : les vidéos ne sont envoyées sur aucun serve
 ## Ce que fait l’outil
 
 - Accepte des vidéos, des photos, ou un mélange des deux, dans l’ordre de votre choix. Les photos sont animées par un léger zoom.
-- Choisit dans chaque vidéo le passage le plus net et le plus animé, en évitant les débuts tremblants et les plans sombres. Un curseur à deux poignées permet de régler le début et la fin de chaque extrait, et donc sa durée.
+- Choisit dans chaque vidéo le passage le plus net et le plus animé, en évitant les débuts tremblants et les plans sombres (sauf en format YouTube, où chaque vidéo est gardée en entier). Un curseur à deux poignées permet de régler le début et la fin de chaque extrait, et donc sa durée.
 - Un clic sur la vignette d’une vidéo l’ouvre en grand pour régler l’extrait précisément : image exacte du début et de la fin, boutons ±0,1 s, lecture de l’extrait.
 - Recadrage des vidéos et des photos dans cette vue agrandie : un cadre au format de la vidéo finale, à déplacer sur la partie à garder, avec un zoom jusqu’à 300 %.
 - Dans « Réglages avancés » (section Le rendu), les transitions peuvent être choisies indépendamment du style : fondus courts, glissés ou fondus lents.

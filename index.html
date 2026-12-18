@@ -615,7 +615,7 @@ dialog.trim .trim-summary { margin: 10px 0 0; }
       </label>
       <ol class="clips" id="clips" aria-label="Plans du montage, dans l’ordre"></ol>
       <div class="list-tools" id="list-tools" hidden>
-        <p class="hint">Pour chaque vidéo, le passage le plus net et le plus animé est choisi pour vous. Déplacez le début ou la fin de l’extrait pour l’ajuster, ou cliquez sur la vignette pour le régler en grand et recadrer l’image. Vous pouvez aussi changer sa vitesse. Les photos sont animées par un léger zoom.</p>
+        <p class="hint" id="clips-hint">Pour chaque vidéo, le passage le plus net et le plus animé est choisi pour vous. Déplacez le début ou la fin de l’extrait pour l’ajuster, ou cliquez sur la vignette pour le régler en grand et recadrer l’image. Vous pouvez aussi changer sa vitesse. Les photos sont animées par un léger zoom.</p>
         <button type="button" class="btn btn-quiet" id="btn-clear">Tout retirer</button>
       </div>
     </section>
@@ -704,6 +704,7 @@ dialog.trim .trim-summary { margin: 10px 0 0; }
           <input class="choice-input" type="radio" name="rythme" id="r-moyen" value="moyen"><label class="seg" for="r-moyen">Moyen</label>
           <input class="choice-input" type="radio" name="rythme" id="r-pose" value="pose"><label class="seg" for="r-pose">Posé</label>
         </div>
+        <small id="rythme-hint" hidden>En format YouTube, les vidéos sont gardées en entier : le rythme ne règle que la durée des photos.</small>
       </fieldset>
 
       <fieldset class="group">
@@ -906,6 +907,6 @@ dialog.trim .trim-summary { margin: 10px 0 0; }
 
 <script src="lib/mediabunny.min.js"></script>
 <!-- Changer le numéro ?v= à chaque mise à jour de app.js, pour que les navigateurs ne gardent pas l’ancien en mémoire. -->
-<script src="app.js?v=2026-12-18a"></script>
+<script src="app.js?v=2026-12-18b"></script>
 </body>
 </html>

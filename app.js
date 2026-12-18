@@ -494,10 +494,15 @@ function speedOf(item) {
   return item.kind === 'video' ? item.speed || 1 : 1;
 }
 
+// Format YouTube : les vidéos sont gardées en entier, sans recherche du meilleur passage.
+function wholeClips() { return state.format === 'youtube'; }
+
 // Secondes de la vidéo d’origine utilisées pour un plan. Un extrait réglé à la main garde ses bornes ;
-// sinon, on prend de quoi remplir la durée du rythme à la vitesse choisie (deux fois plus de vidéo en ×2).
+// en format YouTube, la vidéo entière ; sinon, de quoi remplir la durée du rythme à la vitesse choisie
+// (deux fois plus de vidéo en ×2).
 function srcSpan(item) {
   if (item.userStart && item.end > item.start) return Math.max(MIN_EXTRACT, item.end - item.start);
+  if (wholeClips()) return item.duration;
   return Math.min(item.duration, Math.max(0.6, clipLength()) * speedOf(item));
 }
 
@@ -1441,9 +1446,10 @@ function runQueue() {
       const item = queue.shift();
       if (item.removed) continue;
       if (item.kind === 'video') {
-        await probeVideo(item);
+        if (!item.input) await probeVideo(item);
         if (item.ok && !item.removed) {
           if (item.restoredSamples) finishAnalysis(item, item.restoredSamples);
+          else if (wholeClips()) finishAnalysis(item, null);
           else await analyzeVideo(item);
         }
       } else {
@@ -1484,7 +1490,7 @@ async function probeVideo(item) {
 
     if (!item.userStart) item.start = Math.min(item.duration * 0.3, Math.max(0, item.duration - srcSpan(item)));
     item.ok = true;
-    item.status = 'analyzing';
+    item.status = wholeClips() ? 'ready' : 'analyzing';
   } catch (e) {
     if (!(e instanceof UserError)) console.error(e);
     item.ok = false;
@@ -1540,11 +1546,27 @@ async function analyzeVideo(item) {
 
 function finishAnalysis(item, samples) {
   item.samples = samples;
+  item.restoredSamples = null;
   item.status = 'ready';
   if (!item.userStart) item.start = bestStart(item, srcSpan(item));
   updateRow(item);
   scheduleThumb(item);
   rebuild();
+}
+
+// En quittant le format YouTube, les vidéos qui n’ont pas été analysées le sont à leur tour.
+function analyzeMissing() {
+  if (wholeClips()) return;
+  const todo = state.items.filter((i) => i.kind === 'video' && i.ok && !i.removed && !i.samples && i.status === 'ready');
+  if (!todo.length) return;
+  for (const item of todo) {
+    item.status = 'analyzing';
+    item.progress = 0;
+    updateRowStatus(item);
+    queue.push(item);
+  }
+  updateSummary();
+  runQueue().then(restartPreview);
 }
 
 // Instants à examiner. Pour les vidéos longues, on ne lit que les images clés (bien plus rapide).
@@ -1826,17 +1848,21 @@ function updateRow(item) {
   updateRowStatus(item);
 }
 
+function autoLabel() { return wholeClips() ? 'Reprendre la vidéo entière' : 'Revenir au choix automatique'; }
+
 function updateRowStatus(item) {
   const li = item.row;
   if (!li) return;
   const st = li.querySelector('.clip-status');
   const autoBtn = li.querySelector('[data-act="auto"]');
   autoBtn.hidden = true;
+  autoBtn.textContent = autoLabel();
   let msg = '';
   if (item.status === 'loading') msg = 'Lecture du fichier…';
   else if (item.status === 'analyzing') msg = `Recherche du meilleur passage… ${Math.round((item.progress || 0) * 100)} %`;
   else if (item.status === 'error') msg = item.error;
   else if (item.kind === 'video' && item.userStart) { msg = 'Extrait réglé à la main.'; autoBtn.hidden = false; }
+  else if (item.kind === 'video' && wholeClips()) msg = 'Vidéo utilisée en entier.';
   else if (item.kind === 'video' && item.duration - srcSpan(item) < 0.1) msg = 'Vidéo courte : utilisée en entier.';
   else if (item.kind === 'video') msg = 'Passage choisi automatiquement.';
   st.querySelector('.clip-status-text').textContent = msg;
@@ -2344,6 +2370,7 @@ function syncTrim() {
   $('trim-summary').textContent = summary;
   $('trim-speed').value = String(sp);
   $('trim-auto').hidden = !item.userStart;
+  $('trim-auto').textContent = autoLabel();
   updatePlayhead();
 }
 
@@ -3028,6 +3055,10 @@ function updateColorGroup() {
   const horizontal = FORMATS[state.format].W > FORMATS[state.format].H;
   $('orient-legend').textContent = horizontal ? 'Vidéos et photos filmées à la verticale' : 'Vidéos filmées à l’horizontale';
   $('opt-safe-row').hidden = state.format !== 'story';
+  $('rythme-hint').hidden = !wholeClips();
+  $('clips-hint').textContent = wholeClips()
+    ? 'En format YouTube, chaque vidéo est gardée en entier. Déplacez le début ou la fin de l’extrait pour la raccourcir, ou cliquez sur la vignette pour la régler en grand et recadrer l’image. Vous pouvez aussi changer sa vitesse. Les photos sont animées par un léger zoom.'
+    : 'Pour chaque vidéo, le passage le plus net et le plus animé est choisi pour vous. Déplacez le début ou la fin de l’extrait pour l’ajuster, ou cliquez sur la vignette pour le régler en grand et recadrer l’image. Vous pouvez aussi changer sa vitesse. Les photos sont animées par un léger zoom.';
 }
 
 // Le curseur de durée du titre montre la valeur du style choisi.
@@ -3176,6 +3207,7 @@ function initForm() {
       syncTitleDur();
       syncEndDur();
       syncTrans();
+      if (r.name === 'format') analyzeMissing();
     });
   });
 
