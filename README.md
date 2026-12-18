@@ -22,9 +22,9 @@ Tout se passe dans le navigateur : les vidéos ne sont envoyées sur aucun serve
   - **Dynamique** : coupes rapides, gros titre, transitions glissées ;
   - **Doux** : fondus enchaînés, titre en italique.
 - Titre et sous-titre facultatif (une date, un lieu, un public…) au début, avec une durée d’affichage réglable, légende facultative sur chaque plan, et un écran de fin avec le logo, un message et le compte Instagram (activé par défaut, peut être décoché, durée réglable).
-- Couleur au choix, trois rythmes, format 9:16 (story ou réel) ou 4:5 (publication).
+- Couleur au choix, trois rythmes, format 9:16 (story, réel ou Short YouTube), 4:5 (publication Instagram) ou 16:9 (vidéo YouTube, 1920 × 1080).
 - Garde le son des vidéos et peut ajouter une musique (libre de droits).
-- Exporte un MP4 1080 × 1920 (H.264 + AAC), le format attendu par Instagram. Sur téléphone, le bouton « Partager » l’envoie directement à Instagram.
+- Exporte un MP4 en H.264 + AAC, aux dimensions attendues : 1080 × 1920 (story), 1080 × 1350 (publication) ou 1920 × 1080 (YouTube). Sur téléphone, le bouton « Partager » l’envoie directement à Instagram.
 - Projets : « Enregistrer le projet » garde le montage (vidéos, photos, textes, réglages, musique) dans l’appli, sur cet appareil ; « Mes projets » permet de le rouvrir plus tard ou de le supprimer ; « Nouveau projet » vide tout.
 - Tout est gardé tant que la page reste ouverte, même si elle se recharge (sur téléphone, quand on revient d’Instagram ou de la galerie) : textes, réglages, vidéos et photos importées. En fermant l’onglet puis en rouvrant l’appli, tout repart des réglages par défaut et les fichiers de la séance précédente sont effacés de l’appareil.
 
@@ -53,7 +53,7 @@ Quand `app.js` change, changez aussi le numéro `?v=` de la ligne `<script src="
 ## Utilisation
 
 1. Ouvrez l’adresse de l’outil dans **Chrome**, **Edge** ou **Safari** (versions récentes).
-2. Choisissez le format : story ou réel (9:16), ou publication (4:5). Le cadre de recadrage suit ce format.
+2. Choisissez le format : story ou réel (9:16), publication (4:5) ou YouTube (16:9). Le cadre de recadrage suit ce format.
 3. Déposez les vidéos ou les photos de l’évènement. L’analyse prend quelques secondes par vidéo.
 4. Remplissez le titre et, si vous voulez, le sous-titre. Réglez au besoin la durée du titre (4 secondes par défaut). Laissez cochée « Ajouter un écran de fin » pour terminer sur le logo et un message.
 5. Choisissez le style, la couleur et le rythme. À chaque modification, l’aperçu repart du début et se lance tout seul ; le bouton lecture permet de le revoir.

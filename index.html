@@ -579,7 +579,7 @@ dialog.trim .trim-summary { margin: 10px 0 0; }
     </svg>
     <h1>Vidéixo</h1>
   </div>
-  <p>Déposez les vidéos ou les photos de votre évènement : l’outil les enchaîne avec un titre et votre logo, et vous rend une vidéo prête pour Instagram.</p>
+  <p>Déposez les vidéos ou les photos de votre évènement : l’outil les enchaîne avec un titre et votre logo, et vous rend une vidéo prête pour Instagram ou YouTube.</p>
   <div class="project-bar">
     <div class="project-current">
       <span class="project-name" id="project-name">Montage non enregistré</span>
@@ -601,7 +601,9 @@ dialog.trim .trim-summary { margin: 10px 0 0; }
       <div class="segmented" role="radiogroup" aria-labelledby="h-format">
         <input class="choice-input" type="radio" name="format" id="fmt-story" value="story"><label class="seg" for="fmt-story">Story ou réel (9:16)</label>
         <input class="choice-input" type="radio" name="format" id="fmt-post" value="post"><label class="seg" for="fmt-post">Publication (4:5)</label>
+        <input class="choice-input" type="radio" name="format" id="fmt-youtube" value="youtube"><label class="seg" for="fmt-youtube">YouTube (16:9)</label>
       </div>
+      <p class="hint">Pour un Short YouTube, choisissez le format vertical 9:16.</p>
     </section>
 
     <section class="step" aria-labelledby="h-clips">
@@ -705,7 +707,7 @@ dialog.trim .trim-summary { margin: 10px 0 0; }
       </fieldset>
 
       <fieldset class="group">
-        <legend>Vidéos filmées à l’horizontale</legend>
+        <legend id="orient-legend">Vidéos filmées à l’horizontale</legend>
         <div class="segmented">
           <input class="choice-input" type="radio" name="landscape" id="l-blur" value="blur"><label class="seg" for="l-blur">Entières, sur fond flou</label>
           <input class="choice-input" type="radio" name="landscape" id="l-fill" value="fill"><label class="seg" for="l-fill">Recadrées plein écran</label>
@@ -759,7 +761,7 @@ dialog.trim .trim-summary { margin: 10px 0 0; }
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path id="snd-on" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" hidden/><path id="snd-off" d="m16 9 6 6m0-6-6 6"/></svg>
       </button>
     </div>
-    <label class="check"><input type="checkbox" id="opt-safe"> <span>Montrer les zones cachées par Instagram</span></label>
+    <label class="check" id="opt-safe-row"><input type="checkbox" id="opt-safe"> <span>Montrer les zones cachées par Instagram</span></label>
     <div class="below-screen">
       <div class="stamp-box" id="stamp" aria-live="polite">Durée 0:00<small>1080 × 1920 px</small></div>
     </div>
@@ -785,7 +787,7 @@ dialog.trim .trim-summary { margin: 10px 0 0; }
       <button type="button" class="btn" id="btn-share" hidden>Partager vers Instagram…</button>
       <button type="button" class="btn btn-quiet" id="btn-close-done">Fermer</button>
     </div>
-    <p class="dlg-tip">Sur téléphone, « Partager » ouvre directement Instagram. Sur ordinateur, téléchargez la vidéo puis envoyez-la sur votre téléphone, ou publiez-la depuis Meta Business Suite.</p>
+    <p class="dlg-tip" id="dlg-tip">Sur téléphone, « Partager » ouvre directement Instagram. Sur ordinateur, téléchargez la vidéo puis envoyez-la sur votre téléphone, ou publiez-la depuis Meta Business Suite.</p>
   </div>
   <div id="dlg-error" hidden>
     <h3>La vidéo n’a pas pu être créée</h3>
@@ -904,6 +906,6 @@ dialog.trim .trim-summary { margin: 10px 0 0; }
 
 <script src="lib/mediabunny.min.js"></script>
 <!-- Changer le numéro ?v= à chaque mise à jour de app.js, pour que les navigateurs ne gardent pas l’ancien en mémoire. -->
-<script src="app.js?v=2026-11-26a"></script>
+<script src="app.js?v=2026-12-18a"></script>
 </body>
 </html>

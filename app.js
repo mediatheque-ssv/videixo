@@ -14,9 +14,11 @@ const $ = (id) => document.getElementById(id);
 
 const FPS = 30;
 
+// safeTop / safeBottom : marges où l’interface d’Instagram (ou les commandes du lecteur YouTube) recouvre l’image.
 const FORMATS = {
-  story: { W: 1080, H: 1920, safeTop: 250, safeBottom: 400 },
-  post: { W: 1080, H: 1350, safeTop: 90, safeBottom: 90 },
+  story: { W: 1080, H: 1920, safeTop: 250, safeBottom: 400, file: 'story' },
+  post: { W: 1080, H: 1350, safeTop: 90, safeBottom: 90, file: 'publication' },
+  youtube: { W: 1920, H: 1080, safeTop: 70, safeBottom: 110, file: 'youtube' },
 };
 
 // Durées en secondes. clipDur = longueur de l’extrait pris dans chaque vidéo.
@@ -704,8 +706,12 @@ function drawBlurredBackground(ctx, fr, W, H) {
   ctx.restore();
 }
 
+// Vidéo ou photo d’une autre orientation que le format : horizontale dans un format vertical,
+// ou verticale dans le format YouTube. Elle est alors montrée entière sur fond flou si le réglage le demande.
 function usesContain(item, W, H) {
-  return !item.crop && state.landscape === 'blur' && (item.w / item.h) > (W / H) * 1.35;
+  if (item.crop || state.landscape !== 'blur') return false;
+  const r = (item.w / item.h) / (W / H);
+  return H > W ? r > 1.35 : r < 1 / 1.35;
 }
 
 // Cadrage choisi à la main : item.crop = { x, y, z }, centre du cadre (de 0 à 1 dans l’image d’origine)
@@ -2885,13 +2891,18 @@ async function startExport() {
     if (resultUrl) URL.revokeObjectURL(resultUrl);
     resultUrl = URL.createObjectURL(blob);
     const date = new Date().toISOString().slice(0, 10);
-    const name = `${state.format === 'story' ? 'story' : 'publication'}-${slug(state.title) || 'mediatheque'}-${date}.mp4`;
+    const name = `${FORMATS[state.format].file}-${slug(state.title) || 'mediatheque'}-${date}.mp4`;
     const file = new File([blob], name, { type: 'video/mp4' });
     $('result-video').src = resultUrl;
     const dl = $('btn-download');
     dl.href = resultUrl;
     dl.download = name;
     const share = $('btn-share');
+    const yt = state.format === 'youtube';
+    share.textContent = yt ? 'Partager…' : 'Partager vers Instagram…';
+    $('dlg-tip').textContent = yt
+      ? 'Pour la mettre en ligne, ouvrez YouTube Studio (studio.youtube.com) ou l’appli YouTube, puis « Créer », « Importer une vidéo ».'
+      : 'Sur téléphone, « Partager » ouvre directement Instagram. Sur ordinateur, téléchargez la vidéo puis envoyez-la sur votre téléphone, ou publiez-la depuis Meta Business Suite.';
     share.hidden = !(navigator.canShare && navigator.canShare({ files: [file] }));
     share.onclick = async () => {
       try { await navigator.share({ files: [file], title: state.title || 'Story' }); }
@@ -3013,6 +3024,10 @@ function syncColorInputs() {
 function updateColorGroup() {
   $('color-group').hidden = state.style === 'charte';
   for (const id of ['field-enddur', 'field-end', 'field-handle', 'field-logo']) $(id).hidden = !state.endScreen;
+  // Réglages qui dépendent du format.
+  const horizontal = FORMATS[state.format].W > FORMATS[state.format].H;
+  $('orient-legend').textContent = horizontal ? 'Vidéos et photos filmées à la verticale' : 'Vidéos filmées à l’horizontale';
+  $('opt-safe-row').hidden = state.format !== 'story';
 }
 
 // Le curseur de durée du titre montre la valeur du style choisi.
